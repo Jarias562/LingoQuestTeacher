@@ -164,20 +164,36 @@ function openGradeHub(grade){
   filter.innerHTML='<option value="all">Todas las unidades y lecciones</option>'+Array.from(choices.entries()).map(([value,label])=>'<option value="'+escapeHtml(value)+'">'+escapeHtml(label)+'</option>').join("");
   filter.value="all";showView("lessonHub");renderLessonHub();
 }
+function readLessonExpanded(){try{return JSON.parse(localStorage.getItem("lqLessonExpanded")||"{}")}catch(e){return {}}}
+function saveLessonExpanded(data){localStorage.setItem("lqLessonExpanded",JSON.stringify(data))}
 function renderLessonHub(){
  const grade=$("hubGrade").value,filterValue=$("hubUnitFilter").value;
  const items=verifiedLessons.filter(x=>x.grade===grade&&(filterValue==="all"||String(x.unitNo===undefined?x.unit:x.unitNo)===filterValue)),p=readProgress();
  $("lessonHubGrid").innerHTML=items.map(l=>{
   const key=lessonKeyOf(l),status=p[key]||"Pendiente",unitLabel=l.unitNo===0?"Introducción":(l.unitNo?"Unit "+l.unitNo:"Lección"),sourcePages=l.pdfPage?" · guía PDF p. "+l.pdfPage:"";
-  return `<article class="resource-card lesson-card">
-   <div class="resource-head"><div class="resource-icon">📖</div><div><span class="muted">${escapeHtml(unitLabel)} · Student Book pp. ${escapeHtml(l.pages||"sin indicar")}${escapeHtml(sourcePages)}</span><h3>${escapeHtml(l.lessonTitle||l.unit)}</h3></div></div>
-   <p><strong>${escapeHtml(l.topic||"Lección de la guía")}</strong></p>
-   <div class="tag-row"><span class="tag">${escapeHtml(l.focus||"Skills por verificar")}</span><span class="tag">${escapeHtml(status)}</span></div>
-   <div class="lesson-quick"><p><strong>Objetivo / resumen de la guía</strong></p><ul>${(l.outcomes||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul><p><strong>Materiales</strong></p><p>${(l.materials||[]).map(escapeHtml).join(" · ")||"Consulta la página original del Teacher’s Guide."}</p></div>
-   <label class="progress-label">Estado de la lección <select class="lesson-progress" data-key="${escapeHtml(key)}"><option ${status==="Pendiente"?"selected":""}>Pendiente</option><option ${status==="En curso"?"selected":""}>En curso</option><option ${status==="Completada"?"selected":""}>Completada</option></select></label>
-   <button class="button button-primary auto-plan" data-lesson="${escapeHtml(key)}" type="button">Abrir guía y planeación →</button>
+  const expanded=readLessonExpanded()[key]===true;
+  return `<article class="resource-card lesson-card ${expanded?"is-expanded":"is-collapsed"}" data-lesson-card="${escapeHtml(key)}">
+   <div class="lesson-summary-row">
+    <div class="lesson-summary-main">
+     <div class="resource-head"><div class="resource-icon">📖</div><div><span class="muted">${escapeHtml(unitLabel)} · Student Book pp. ${escapeHtml(l.pages||"sin indicar")}${escapeHtml(sourcePages)}</span><h3>${escapeHtml(l.lessonTitle||l.unit)}</h3></div></div>
+     <p class="lesson-topic"><strong>${escapeHtml(l.topic||"Lección de la guía")}</strong></p>
+    </div>
+    <button class="lesson-toggle" type="button" data-toggle-lesson="${escapeHtml(key)}" aria-expanded="${expanded}" aria-label="${expanded?"Minimizar":"Expandir"} detalles de ${escapeHtml(l.lessonTitle||l.unit)}">${expanded?"− Minimizar":"+ Ver detalles"}</button>
+   </div>
+   <div class="lesson-expanded-content" ${expanded?"":"hidden"}>
+    <div class="tag-row"><span class="tag">${escapeHtml(l.focus||"Skills por verificar")}</span><span class="tag">${escapeHtml(status)}</span></div>
+    <div class="lesson-quick"><p><strong>Objetivo / resumen de la guía</strong></p><ul>${(l.outcomes||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul><p><strong>Materiales</strong></p><p>${(l.materials||[]).map(escapeHtml).join(" · ")||"Consulta la página original del Teacher’s Guide."}</p></div>
+    <label class="progress-label">Estado de la lección <select class="lesson-progress" data-key="${escapeHtml(key)}"><option ${status==="Pendiente"?"selected":""}>Pendiente</option><option ${status==="En curso"?"selected":""}>En curso</option><option ${status==="Completada"?"selected":""}>Completada</option></select></label>
+    <button class="button button-primary auto-plan" data-lesson="${escapeHtml(key)}" type="button">Abrir guía y planeación →</button>
+   </div>
   </article>`;
  }).join("")||'<p class="muted">No hay lecciones para este filtro.</p>';
+ document.querySelectorAll("[data-toggle-lesson]").forEach(btn=>btn.addEventListener("click",()=>{
+  const key=btn.dataset.toggleLesson,state=readLessonExpanded(),next=state[key]!==true;state[key]=next;saveLessonExpanded(state);
+  const card=btn.closest("[data-lesson-card]"),content=card.querySelector(".lesson-expanded-content");
+  card.classList.toggle("is-expanded",next);card.classList.toggle("is-collapsed",!next);content.hidden=!next;btn.setAttribute("aria-expanded",String(next));btn.textContent=next?"− Minimizar":"+ Ver detalles";
+  btn.setAttribute("aria-label",(next?"Minimizar":"Expandir")+" detalles de la lección");
+ }));
  document.querySelectorAll(".lesson-progress").forEach(el=>el.addEventListener("change",()=>{const p=readProgress();p[el.dataset.key]=el.value;saveProgress(p);renderLessonHub()}));
  document.querySelectorAll(".auto-plan").forEach(btn=>btn.addEventListener("click",()=>openLessonDetails(btn.dataset.lesson)));
 }
