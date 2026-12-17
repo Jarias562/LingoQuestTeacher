@@ -1,4 +1,4 @@
-const CACHE_NAME = "lingoquest-teacher-v20";
+const CACHE_NAME = "lingoquest-teacher-v21";
 const APP_FILES = [
   "./",
   "./index.html",
