@@ -167,3 +167,16 @@
  body:has(#evaluationView:not(.hidden)) .attendance-month-table th,body:has(#evaluationView:not(.hidden)) .attendance-month-table td{padding:2px}
 }
 
+
+/* Compactar fichas de lecciones: mostrar unidad, páginas y tema; expandir detalles bajo demanda */
+.lesson-summary-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lesson-summary-main{min-width:0;flex:1}
+.lesson-topic{margin:7px 0 0!important}
+.lesson-toggle{flex:0 0 auto;border:1px solid #cbd5e1;background:#f8fafc;color:#1e3a8a;border-radius:10px;padding:10px 12px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.lesson-toggle:active{transform:scale(.98)}
+.lesson-expanded-content[hidden]{display:none!important}
+.lesson-card.is-collapsed{padding:13px 16px;gap:0}
+.lesson-card.is-collapsed .resource-head{gap:9px}
+.lesson-card.is-collapsed .resource-icon{width:36px;height:36px;font-size:18px}
+.lesson-card.is-collapsed .resource-card h3,.lesson-card.is-collapsed h3{font-size:14px}
+@media(max-width:600px){.lesson-summary-row{gap:7px}.lesson-toggle{padding:9px 10px;font-size:11px}.lesson-card.is-collapsed{padding:11px 12px}.lesson-card .muted{font-size:11px}}
